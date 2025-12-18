@@ -1,0 +1,43 @@
+import praw
+import time
+
+# 1. AUTHENTICATION
+# Replace these with your own keys from Reddit
+reddit = praw.Reddit(
+    client_id="YOUR_CLIENT_ID",
+    client_secret="YOUR_CLIENT_SECRET",
+    user_agent="MySocialTracker/1.0"
+)
+
+# 2. CONFIGURATION
+# Which community do you want to track? (e.g., 'python', 'technology', 'all')
+target_subreddit = "learnpython"
+
+# What keywords are you listening for?
+keywords_to_track = ["error", "bug", "help", "crash", "slow"]
+
+print(f"📡 Listening to r/{target_subreddit} for keywords: {keywords_to_track}...")
+print("-" * 50)
+
+# 3. THE LISTENER LOOP
+# .stream.comments() grabs new comments in real-time as they are posted
+try:
+    for comment in reddit.subreddit(target_subreddit).stream.comments(skip_existing=True):
+        
+        # Convert comment to lowercase to make matching easier
+        text = comment.body.lower()
+        
+        # Check if any of our keywords exist in the comment
+        for keyword in keywords_to_track:
+            if keyword in text:
+                print(f"\n🔔 ALERT: Keyword '{keyword}' detected!")
+                print(f"👤 User: {comment.author}")
+                print(f"🔗 Link: https://reddit.com{comment.permalink}")
+                print(f"💬 Said: \"{comment.body[:100]}...\"") # Print first 100 chars
+                print("-" * 30)
+                
+                # In a real app, you might save this to a database or send a Slack alert here
+                break 
+
+except Exception as e:
+    print(f"❌ Error: {e}")
